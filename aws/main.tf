@@ -158,13 +158,9 @@ module "rds_iam" {
   source = "./modules/rds-iam"
   count  = var.create_rds && var.rds_iam_database_authentication_enabled ? 1 : 0
 
-  name         = module.rds[0].identifier
-  cluster_name = module.eks.cluster_name
-  # The cluster is created in the same apply, so a data lookup would fail at
-  # plan time.
-  lookup_cluster = false
-  oidc_provider  = module.eks.oidc_provider
-  namespace      = var.service_account_namespace
+  name          = module.rds[0].identifier
+  oidc_provider = module.eks.oidc_provider
+  namespace     = var.service_account_namespace
 
   iam_connect_policy_json       = module.rds[0].iam_connect_policy_json
   iam_admin_connect_policy_json = module.rds[0].iam_admin_connect_policy_json

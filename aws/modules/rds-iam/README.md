@@ -18,10 +18,8 @@ The deny on the platform role is there because the [`compute`](../compute/) modu
 module "rds_iam" {
   source = "./modules/rds-iam"
 
-  name           = module.rds.identifier
-  cluster_name   = module.eks.cluster_name
-  lookup_cluster = false
-  oidc_provider  = module.eks.oidc_provider
+  name          = module.rds.identifier
+  oidc_provider = module.eks.oidc_provider
 
   iam_connect_policy_json       = module.rds.iam_connect_policy_json
   iam_admin_connect_policy_json = module.rds.iam_admin_connect_policy_json
@@ -34,6 +32,8 @@ module "rds_iam" {
   master_user_secret_read_policy_json = module.rds.master_user_secret_read_policy_json
 }
 ```
+
+Against a cluster this configuration doesn't create, pass its issuer without the scheme instead: `oidc_provider = replace(data.aws_eks_cluster.this.identity[0].oidc[0].issuer, "https://", "")`. Unlike the `compute`, `karpenter` and `alb-controller` modules, there is no `lookup_cluster` flag: the caller always supplies `oidc_provider`.
 
 ## Outputs
 

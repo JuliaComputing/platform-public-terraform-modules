@@ -3,28 +3,20 @@ variable "name" {
   type        = string
 }
 
-variable "cluster_name" {
-  description = "Name of the EKS cluster the platform runs in. Used to discover the cluster OIDC provider for the IRSA trust policies."
-  type        = string
-}
-
-variable "lookup_cluster" {
-  description = "Whether to look the cluster up by name to derive its OIDC issuer. Set false and supply oidc_provider when the cluster is created in the same apply, since the count on the lookup must be known at plan time."
-  type        = bool
-  default     = true
-}
-
 variable "oidc_provider" {
   description = <<-EOT
     OIDC issuer host and path for the cluster, without the https:// scheme, as
-    the eks module's oidc_provider output gives it.
-
-    Leave empty to look the cluster up by name. Supply it when the cluster is
-    created in the same apply as this module, since the lookup then fails at
-    plan time with "couldn't find resource".
+    the eks module's oidc_provider output gives it. For a cluster managed
+    elsewhere, derive it from the cluster's issuer:
+    replace(data.aws_eks_cluster.this.identity[0].oidc[0].issuer, "https://", "").
   EOT
   type        = string
-  default     = ""
+  nullable    = false
+
+  validation {
+    condition     = !startswith(var.oidc_provider, "https://")
+    error_message = "oidc_provider must not include the https:// scheme."
+  }
 }
 
 variable "namespace" {
