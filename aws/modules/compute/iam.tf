@@ -201,11 +201,16 @@ resource "aws_iam_role_policy_attachment" "job_outputs" {
 
 resource "aws_iam_policy" "jobs" {
   name        = "jobs.${local.name_slug}"
-  description = "Log and secret access for jobs running under ${local.name_slug}"
+  description = "Log, secret and deployments data access for jobs running under ${local.name_slug}"
+  # Project data storage for application deployments: the job's credentials are
+  # minted from this role with a session policy narrowing them to one project's
+  # folder under the deployments data prefix, so the role must allow the prefix.
   policy = templatefile("${path.module}/policies/jobs.json.tftpl", {
-    log_group_resources = length(local.log_group_resources) > 0 ? local.log_group_resources : ["*"]
-    partition           = data.aws_partition.current.partition
-    account_id          = data.aws_caller_identity.current.account_id
+    log_group_resources        = length(local.log_group_resources) > 0 ? local.log_group_resources : ["*"]
+    partition                  = data.aws_partition.current.partition
+    account_id                 = data.aws_caller_identity.current.account_id
+    datasets_bucket_arn        = local.datasets_bucket_arn
+    deployments_data_s3_prefix = var.deployments_data_s3_prefix
   })
 
   tags = var.tags
