@@ -123,6 +123,12 @@ variable "lfs_s3_prefix" {
   default     = "lfs"
 }
 
+variable "deployments_data_s3_prefix" {
+  description = "Key prefix for project data storage of application deployments. The jobs role may read and write under it. Must match the platform's default (deployments_data) unless the admin setting names another location."
+  type        = string
+  default     = "deployments_data"
+}
+
 variable "datasets_bucket_notifications" {
   description = <<-EOT
     SQS queues notified when objects are created in the datasets bucket, keyed by a short name.

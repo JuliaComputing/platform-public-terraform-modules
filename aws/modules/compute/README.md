@@ -40,7 +40,7 @@ Wire the outputs into the platform chart:
 |------|-----------|--------|
 | `juliahub-compute.<name>` | Platform service accounts, via the cluster OIDC provider | Assume the three roles below; read the image registry; manage log groups; mount EFS. Also carries the datasets and logging policies directly, since the platform performs server-side S3 operations under its own identity. |
 | `datasets.<name>` | The platform role | Read and write the platform prefixes of the datasets bucket |
-| `jobs.<name>` | The platform role | Write job and audit log streams; manage job secrets in Secrets Manager |
+| `jobs.<name>` | The platform role | Write job and audit log streams; manage job secrets in Secrets Manager; read and write the deployments data prefix. Job credentials are minted from this role with a session policy narrowing them to one project's folder. |
 | `job-outputs.<name>` | The platform role | Multipart upload into the results prefix. The job runner assumes this and attaches a session policy narrowing it to a single job's prefix. |
 
 To let a principal outside the cluster assume the jobs and datasets roles — an EC2 instance profile, for example — pass its ARN in `additional_trusted_role_arns`.
@@ -56,6 +56,7 @@ The datasets bucket is partitioned by prefix, and the IAM policies are scoped to
 | `applications/` | `applications_s3_prefix` | Application data |
 | `inputs/` | `inputs_s3_prefix` | Job inputs |
 | `lfs/` | `lfs_s3_prefix` | Git LFS objects |
+| `deployments_data/` | `deployments_data_s3_prefix` | Project data storage for application deployments, one folder per Project (jobs role only) |
 
 ## CORS and direct uploads
 
@@ -105,7 +106,7 @@ The policies this module attaches live as templates in [`policies/`](policies/),
 |------|-------------|---------|
 | [`platform.json.tftpl`](policies/platform.json.tftpl) | `juliahub-compute.<name>` | Assume the compute roles, read the image registry, manage log groups, mount EFS |
 | [`datasets.json.tftpl`](policies/datasets.json.tftpl) | `datasets.<name>` and the platform role | Read and write the platform prefixes of the datasets bucket |
-| [`jobs.json.tftpl`](policies/jobs.json.tftpl) | `jobs.<name>` | Write job and audit log streams, manage job secrets |
+| [`jobs.json.tftpl`](policies/jobs.json.tftpl) | `jobs.<name>` | Write job and audit log streams, manage job secrets, read and write the deployments data prefix |
 | [`job-outputs.json.tftpl`](policies/job-outputs.json.tftpl) | `job-outputs.<name>` | Multipart upload into the results prefix |
 | [`logging.json.tftpl`](policies/logging.json.tftpl) | the platform role | Write log streams, read log archives |
 

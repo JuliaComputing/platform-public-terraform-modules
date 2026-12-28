@@ -28,6 +28,29 @@
       "Resource": "arn:${partition}:secretsmanager:*:${account_id}:secret:*"
     },
     {
+      "Sid": "DeploymentsDataList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "${datasets_bucket_arn}",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ${jsonencode([deployments_data_s3_prefix, "${deployments_data_s3_prefix}/*"])}
+        }
+      }
+    },
+    {
+      "Sid": "DeploymentsDataObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": "${datasets_bucket_arn}/${deployments_data_s3_prefix}/*"
+    },
+    {
       "Sid": "ListSecrets",
       "Effect": "Allow",
       "Action": "secretsmanager:ListSecrets",
